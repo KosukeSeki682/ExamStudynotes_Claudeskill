@@ -1,0 +1,52 @@
+% XeLaTeX用プリアンブル（luatexja が無い環境でのフォールバック）
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Noto Serif CJK JP}[BoldFont={Noto Serif CJK JP Bold},ItalicFont={Noto Serif CJK JP},ItalicFeatures={FakeSlant=0.2}]
+\setsansfont{Noto Sans CJK JP}[BoldFont={Noto Sans CJK JP Bold}]
+\XeTeXlinebreaklocale "ja"
+\XeTeXlinebreakskip=0pt plus 1pt minus 0.1pt
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\sffamily\bfseries\Large}{\thesection}{1em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large}{\thesubsection}{1em}{}
+\renewcommand{\contentsname}{目次}
+\renewcommand{\figurename}{図}
+\renewcommand{\tablename}{表}
+\setlength{\parindent}{1em}
+\linespread{1.15}
+
+% ---- 色枠 ----
+\newtcolorbox{shutsudai}[1]{enhanced,breakable,colback=red!3,colframe=red!65!black,
+  fonttitle=\sffamily\bfseries,title={【出題】#1}}
+\newtcolorbox{kanren}[1]{enhanced,breakable,colback=blue!3,colframe=blue!55!black,
+  fonttitle=\sffamily\bfseries,title={【関連・類似】#1}}
+\newtcolorbox{hosoku}[1]{enhanced,breakable,colback=gray!5,colframe=gray!55!black,
+  fonttitle=\sffamily\bfseries,title={【補足】#1}}
+\newcommand{\en}[1]{（\textit{#1}）}
+% 出典表示：\src{①}{33} →［資料① スライド33］、\srcp{②}{12} →［資料② p.12］
+\newcommand{\src}[2]{\textsf{\small［資料#1 スライド#2］}}
+\newcommand{\srcp}[2]{\textsf{\small［資料#1 p.#2］}}
+
+% 資料ごとの部見出し：\shiryo{①}{ファイル名（スライド1–48）}
+\newcommand{\shiryo}[2]{\clearpage
+  \phantomsection\addcontentsline{toc}{part}{資料#1\quad #2}%
+  \begin{tcolorbox}[colback=black!80,colframe=black!80,coltext=white,fontupper=\sffamily\bfseries\LARGE]
+  資料#1\par{\normalsize #2}\end{tcolorbox}\bigskip}
+
+% ---- 立方体の描画 ----
+\tikzset{cub/.style={x={(1.6cm,0cm)},y={(0.62cm,0.42cm)},z={(0cm,1.6cm)}}}
+\newcommand{\cubeframe}{%
+  \draw[gray,dashed] (0,0,0)--(0,1,0)--(1,1,0) (0,1,0)--(0,1,1);
+  \draw[gray] (0,0,0)--(1,0,0)--(1,1,0)--(1,1,1)--(0,1,1)--(0,0,1)--cycle
+              (0,0,1)--(1,0,1)--(1,1,1) (1,0,0)--(1,0,1);}
+\newcommand{\atom}[4][orange!85!red]{\shade[ball color=#1] (#2,#3,#4) circle (2mm);}
+

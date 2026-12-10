@@ -1,2 +1,68 @@
-# ExamStudynotes_Claudeskill
-A Claude skill that turns lecture slides and past exam papers into LaTeX study notes, with exam-relevant parts highlighted in colored boxes.
+日本語 | [English](README.en.md)
+
+# exam-study-notes — 授業資料と過去問から試験対策ノートを作る Claude skill
+
+授業資料（スライド・プリントのPDF）と過去問（PDF、写真をPDF化したものも可）を渡すと、Claude が授業内容を解説した**試験対策ノート**を LaTeX で書き、PDF まで作る skill です。
+過去問に出題された箇所・関連する箇所を**色枠**で示すので、資料のどこを重点的に読めばよいかがひと目でわかります。
+
+材料系をはじめ、理系の学部科目全般を想定しています。
+
+## 特徴
+
+- **資料と並べて読める構成**：資料ごとに部を分け、資料のページ順に解説します。各節の見出しには「資料①のスライド20, 33–35」のような出典が付きます。
+- **3種類の色枠**
+  - 赤：**出題**（資料の内容がそのまま問われた）
+  - 青：**関連・類似**（同じ考え方を使うが、資料の範囲を少し超える）
+  - 灰：**補足**（資料に無い説明）
+- **過去問との対応表**：冒頭に、すべての小問について「内容・判定・該当資料・ノートの該当節」をまとめた表を置きます。
+- **解答集ではなく解説ノート**：過去問は解かず、解答例も書きません。過去問の解答ファイルを渡されても読みません。
+- **正確性を最優先**：条件や近似を省かず、資料が結果だけ示している式は途中式を補います。資料に無い内容は補足枠に分けます。
+- **図は TikZ で描き直し**：実験データに基づく図には「模式図」と明記します。
+- **写真の過去問にも対応**：PDF はすべてページ画像にして読むので、テキスト情報の無いスキャンでも扱えます。
+
+## 使い方
+
+1. この skill を Claude に追加します（下の「導入」を参照）。
+2. 授業資料と過去問の PDF をアップロードし、「この資料と過去問で試験対策ノートを作って」のように頼みます。
+   Google Drive などのコネクタがつながっていれば、ファイルの場所を伝えて取ってきてもらうこともできます。その場合は、読み始める前に Claude がファイルの一覧と扱い方を確認します。
+3. PDF と、LuaLaTeX 版の .tex が返ってきます。
+
+## 必要な環境
+
+この skill は、Claude がコードを実行できる環境で使う前提です。次のものを使います。
+
+- Python 3.9 以上（`scripts/build.py`）
+- poppler-utils（`pdfinfo`、`pdftoppm`）
+- TeX Live：LuaLaTeX と `ltjsarticle`（推奨）、または XeLaTeX と日本語フォント
+  ltjsarticle が無い環境では、自動で XeLaTeX 版を使います。
+
+渡される .tex は Overleaf でもコンパイルできます（Menu で Compiler を LuaLaTeX にして Recompile）。
+
+## フォルダ構成
+
+```
+exam-study-notes/
+├── SKILL.md                    … Claude への指示
+├── scripts/build.py            … プリアンブルを付けて .tex を作り、PDF にコンパイルする
+└── assets/
+    ├── preamble-lualatex.tex   … LuaLaTeX + ltjsarticle 用（色枠や出典コマンドの定義を含む）
+    └── preamble-xelatex.tex    … XeLaTeX 用
+```
+
+## 導入
+
+`exam-study-notes/` フォルダが、そのまま 1 つの skill です。`SKILL.md` だけでなく、`scripts/` と `assets/` も一緒に入れてください。
+
+- **Claude アプリ（claude.ai）**：`exam-study-notes` フォルダを zip にまとめ、skill としてアップロードします。
+- **Claude Code**：`exam-study-notes` フォルダを skills のディレクトリ（例：`~/.claude/skills/`）に置きます。
+
+導入方法は変わることがあるため、最新の手順は Anthropic の公式ドキュメントで確認してください。
+
+## 注意
+
+- 授業資料や過去問の著作権は、作成した先生や大学にあります。作ったノートを公開・配布するときは、資料の扱いに気をつけてください。
+- Claude の解説や判定が誤っている可能性もあります。大事な点は資料や教科書で確かめてください。
+
+## ライセンス
+
+[MIT License](LICENSE)
